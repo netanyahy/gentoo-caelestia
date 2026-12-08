@@ -31,8 +31,7 @@ sudo emerge -av --noreplace \
   gui-apps/swappy \
   gui-apps/grim \
   gui-apps/slurp \
-  media-fonts/jetbrains-mono \
-  dev-build/make
+  media-fonts/jetbrains-mono
 ```
 
 Отдельно (вне Portage):
