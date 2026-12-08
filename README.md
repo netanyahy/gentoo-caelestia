@@ -3,7 +3,7 @@
 Готовый конфиг **Hyprland + Caelestia Quickshell + `foot` + `linux-wallpaperengine`** для Gentoo Linux с установкой в одну команду через `Makefile`, автоматическим бэкапом и откатом.
 
 ## Что внутри
-- **Hyprland (Hyprlua)** (`config/hypr/`) — настроенный тайлинг, мягкий блюр (`blurSize = 4`, `blurPasses = 2`), курсор `Bibata-Modern-Classic`, снят `opaque` с `foot`.
+- **Hyprland (Hyprlua)** (`config/hypr/`) — настроенный тайлинг, мягкий блюр (`blurSize = 2`, `blurPasses = 2`), курсор `Bibata-Modern-Classic`, снят `opaque` с `foot`.
 - **Caelestia Quickshell** (`config/caelestia/`) — прозрачная боковая панель, динамическая иконка **Gentoo** вместо Сатурна (`gentoo-logo.svg`), бинды и раскладка `us,ru` (`Alt+Shift`).
 - **Терминал `foot`** (`config/foot/foot.ini`) — прозрачность `alpha=0.7`, нативный Wayland-блюр (`blur=yes`) и `JetBrainsMono Nerd Font`.
 - **Живые обои `linux-wallpaperengine`** (`bin/caelestia-we-hook`, `bin/caelestia-we-sync`) — автозапуск на всех мониторах и синхронизация превью из Steam Workshop (`431960`) прямо в меню обоев Caelestia.
@@ -12,13 +12,34 @@
 
 ## Инструкция по установке (пошагово, для чайников)
 
-### Шаг 1. Что должно быть установлено заранее
-Убедись, что у тебя на Gentoo стоят:
-- `Hyprland`
-- `quickshell` и `caelestia`
-- `foot` (желательно версии `>= 1.28`, чтобы работал нативный `blur=yes`)
-- `wl-clipboard`, `cliphist`, `playerctl`, `python3`, `make`
-- *(для живых обоев)* `linux-wallpaperengine` по пути `/usr/local/bin/linux-wallpaperengine` и обои из Steam Wallpaper Engine (`~/.local/share/Steam/steamapps/workshop/content/431960`)
+### Шаг 1. Установка всех пакетов на Gentoo с нуля
+Если ставишь на чистый Gentoo, сначала убедись, что подключён оверлей **GURU** (там лежат `quickshell` и часть утилит):
+```bash
+sudo eselect repository enable guru
+sudo emaint sync -r guru
+```
+
+Затем поставь все нужные пакеты одной командой (включая `Hyprland`, `quickshell`, `foot`, буфер обмена и скриншотер с меню-редактором **`swappy` + `grim` + `slurp`**):
+```bash
+sudo emerge -av --noreplace \
+  gui-wm/hyprland \
+  gui-apps/quickshell \
+  gui-apps/foot \
+  gui-apps/wl-clipboard \
+  app-misc/cliphist \
+  media-sound/playerctl \
+  gui-apps/swappy \
+  gui-apps/grim \
+  gui-apps/slurp \
+  media-fonts/jetbrains-mono \
+  dev-build/make
+```
+
+Отдельно (вне Portage):
+- **Caelestia CLI / Shell** (`caelestia`) — должна быть установлена в систему.
+- *(Для живых обоев)* **`linux-wallpaperengine`** по пути `/usr/local/bin/linux-wallpaperengine` и обои из Steam Wallpaper Engine (`~/.local/share/Steam/steamapps/workshop/content/431960`).
+
+> Подсказка: команда `make check` сама проверит, чего не хватает, и сразу напечатает готовую команду `emerge` только для недостающих пакетов.
 
 ### Шаг 2. Скачай репозиторий
 ```bash
@@ -75,7 +96,7 @@ hl.monitor({
 
 ### Поменять силу блюра
 В `~/.config/hypr/variables.lua`:
-- `blurSize` — радиус (чем меньше, тем слабее; по умолчанию `4`)
+- `blurSize` — радиус (чем меньше, тем слабее; по умолчанию `2`)
 - `blurPasses` — проходы (`1` — совсем лёгкое стекло, `2` — стандарт)
 
 Применить сразу: `hyprctl reload`.

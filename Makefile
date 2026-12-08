@@ -21,32 +21,46 @@ help: ## Показать список доступных команд
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-check: ## Проверить наличие системных зависимостей (Hyprland, Caelestia, Wallpaper Engine, foot)
+check: ## Проверить наличие системных зависимостей и вывести команду emerge для недостающих
 	@echo "==> Проверка зависимостей:"
-	@missing=0; \
-	for bin in Hyprland hyprctl qs caelestia foot python3 wl-paste cliphist gammastep playerctl; do \
+	@missing_pkgs=(); \
+	declare -A PKG_MAP=( \
+		[Hyprland]="gui-wm/hyprland" \
+		[qs]="gui-apps/quickshell" \
+		[foot]="gui-apps/foot" \
+		[wl-paste]="gui-apps/wl-clipboard" \
+		[cliphist]="app-misc/cliphist" \
+		[playerctl]="media-sound/playerctl" \
+		[swappy]="gui-apps/swappy" \
+		[grim]="gui-apps/grim" \
+		[slurp]="gui-apps/slurp" \
+	); \
+	for bin in Hyprland hyprctl qs caelestia foot python3 wl-paste cliphist playerctl swappy grim slurp; do \
 		if command -v "$$bin" >/dev/null 2>&1; then \
-			printf "  [OK]      %s (%s)\n" "$$bin" "$$(command -v "$$bin")"; \
+			printf "  [OK]      %-12s (%s)\n" "$$bin" "$$(command -v "$$bin")"; \
 		else \
-			printf "  [MISSING] %s\n" "$$bin"; \
-			missing=1; \
+			printf "  [MISSING] %-12s\n" "$$bin"; \
+			if [ -n "$${PKG_MAP[$$bin]:-}" ]; then \
+				missing_pkgs+=("$${PKG_MAP[$$bin]}"); \
+			fi; \
 		fi; \
 	done; \
 	if [ -x /usr/local/bin/linux-wallpaperengine ] || command -v linux-wallpaperengine >/dev/null 2>&1; then \
-		printf "  [OK]      linux-wallpaperengine (%s)\n" "$$(command -v linux-wallpaperengine || echo /usr/local/bin/linux-wallpaperengine)"; \
+		printf "  [OK]      %-12s (%s)\n" "wallpaper" "$$(command -v linux-wallpaperengine || echo /usr/local/bin/linux-wallpaperengine)"; \
 	else \
-		printf "  [MISSING] linux-wallpaperengine (ожидается в /usr/local/bin/linux-wallpaperengine)\n"; \
-		missing=1; \
+		printf "  [MISSING] %-12s (ожидается в /usr/local/bin/linux-wallpaperengine)\n" "wallpaper"; \
 	fi; \
 	if [ -d "$(PREFIX_HOME)/.local/share/Steam/steamapps/workshop/content/431960" ]; then \
 		printf "  [OK]      Steam Wallpaper Engine workshop (431960)\n"; \
 	else \
 		printf "  [WARN]    Steam Wallpaper Engine workshop не найден (431960)\n"; \
 	fi; \
-	if [ "$$missing" -eq 0 ]; then \
-		echo "==> Все основные зависимости на месте."; \
+	if [ $${#missing_pkgs[@]} -eq 0 ]; then \
+		echo "==> Все основные пакеты Gentoo установлены."; \
 	else \
-		echo "==> Некоторые зависимости отсутствуют (установка конфигов всё равно возможна)."; \
+		echo ""; \
+		echo "==> Недостающие пакеты можно поставить одной командой:"; \
+		echo "    sudo emerge -av --noreplace $${missing_pkgs[*]}"; \
 	fi
 
 backup: ## Сохранить резервную копию текущих конфигов перед установкой
