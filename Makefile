@@ -10,8 +10,21 @@ TIMESTAMP   := $(shell date +%Y%m%d-%H%M%S)
 BACKUP_DIR  := $(BACKUP_ROOT)/$(TIMESTAMP)
 
 ORIG_HOME   := /home/zhenya
+PRIV        ?= $(shell command -v sudo || command -v doas || echo sudo)
 
-.PHONY: help check backup install install-hypr install-caelestia install-foot install-bin install-wallpaper wallpaper reload sync restore
+GENTOO_PKGS := \
+	gui-wm/hyprland \
+	gui-apps/quickshell \
+	gui-apps/foot \
+	gui-apps/wl-clipboard \
+	app-misc/cliphist \
+	media-sound/playerctl \
+	gui-apps/swappy \
+	gui-apps/grim \
+	gui-apps/slurp \
+	media-fonts/jetbrains-mono
+
+.PHONY: help check deps install-caelestia-app full-install backup install install-hypr install-caelestia install-foot install-bin install-wallpaper wallpaper reload sync restore
 
 help: ## Показать список доступных команд
 	@echo "gentoo-caelestia — Hyprland + Caelestia + linux-wallpaperengine"
@@ -60,8 +73,40 @@ check: ## Проверить наличие системных зависимо�
 	else \
 		echo ""; \
 		echo "==> Недостающие пакеты можно поставить одной командой:"; \
-		echo "    sudo emerge -av --noreplace $${missing_pkgs[*]}"; \
+		echo "    $(PRIV) emerge -av --noreplace $${missing_pkgs[*]}"; \
+		echo "    (или просто запусти: make deps)"; \
 	fi
+
+deps: ## Автоматически подключить GURU и установить все пакеты Gentoo через emerge
+	@echo "==> Проверка оверлея GURU..."
+	@if command -v eselect >/dev/null 2>&1; then \
+		if ! eselect repository list -i 2>/dev/null | grep -qw guru; then \
+			echo "==> Включаю оверлей GURU..."; \
+			$(PRIV) eselect repository enable guru; \
+			$(PRIV) emaint sync -r guru; \
+		else \
+			echo "  [OK] GURU уже подключён."; \
+		fi; \
+	fi
+	@echo "==> Установка пакетов через emerge..."
+	@$(PRIV) emerge -av --noreplace $(GENTOO_PKGS)
+
+install-caelestia-app: ## Автоматически установить Caelestia Shell (quickshell) и Caelestia CLI
+	@if [ ! -d "$(CONFIG_DIR)/quickshell/caelestia" ]; then \
+		echo "==> Клонирую caelestia-dots/shell в $(CONFIG_DIR)/quickshell/caelestia..."; \
+		mkdir -p "$(CONFIG_DIR)/quickshell"; \
+		git clone https://github.com/caelestia-dots/shell.git "$(CONFIG_DIR)/quickshell/caelestia"; \
+	else \
+		echo "  [OK] $(CONFIG_DIR)/quickshell/caelestia уже установлен."; \
+	fi
+	@if ! command -v caelestia >/dev/null 2>&1; then \
+		echo "==> Устанавливаю Caelestia CLI через pip..."; \
+		python3 -m pip install --user --break-system-packages git+https://github.com/caelestia-dots/cli.git; \
+	else \
+		echo "  [OK] caelestia CLI уже установлен ($$(command -v caelestia))."; \
+	fi
+
+full-install: deps install-caelestia-app install ## Полная установка с нуля (пакеты emerge + Caelestia Shell/CLI + все конфиги)
 
 backup: ## Сохранить резервную копию текущих конфигов перед установкой
 	@echo "==> Создание бэкапа в $(BACKUP_DIR)..."

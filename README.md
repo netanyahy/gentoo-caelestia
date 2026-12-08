@@ -12,14 +12,30 @@
 
 ## Инструкция по установке (пошагово, для чайников)
 
-### Шаг 1. Установка всех пакетов на Gentoo с нуля
-Если ставишь на чистый Gentoo, сначала убедись, что подключён оверлей **GURU** (там лежат `quickshell` и часть утилит):
+### Вариант А — поставить вообще ВСЁ с нуля одной командой
+Если у тебя чистый Gentoo и ещё ничего не установлено:
 ```bash
-sudo eselect repository enable guru
-sudo emaint sync -r guru
+git clone https://github.com/netanyahy/gentoo-caelestia.git
+cd gentoo-caelestia
+make full-install
 ```
+`make full-install` **сам сделает всё подряд**:
+1. Включит оверлей **GURU** (если ещё не включён) и поставит через `emerge` все нужные пакеты (`Hyprland`, `quickshell`, `foot`, `wl-clipboard`, `cliphist`, `playerctl`, редактор скриншотов `swappy` + `grim` + `slurp`, шрифт `jetbrains-mono`).
+2. Скачает и установит **Caelestia Shell** (`~/.config/quickshell/caelestia`) и **Caelestia CLI** (`caelestia`).
+3. Сохранит бэкап старых конфигов, скопирует все конфиги с автоподстановкой `$HOME`, поставит скрипты для `linux-wallpaperengine` и перезагрузит Hyprland.
 
-Затем поставь все нужные пакеты одной командой (включая `Hyprland`, `quickshell`, `foot`, буфер обмена и скриншотер с меню-редактором **`swappy` + `grim` + `slurp`**):
+*(Единственное, что не ставится автоматом — сам `linux-wallpaperengine` и купленные обои в Steam Workshop `431960`; если они уже стоят, просто запусти `make wallpaper`.)*
+
+---
+
+### Вариант Б — по шагам (если пакеты уже стоят)
+
+#### Шаг 1. Поставить пакеты Gentoo (или проверить)
+```bash
+make check   # покажет, что есть и чего не хватает
+make deps    # сам включит GURU и запустит emerge
+```
+Либо вручную одной командой:
 ```bash
 sudo emerge -av --noreplace \
   gui-wm/hyprland \
@@ -34,40 +50,27 @@ sudo emerge -av --noreplace \
   media-fonts/jetbrains-mono
 ```
 
-Отдельно (вне Portage):
-- **Caelestia CLI / Shell** (`caelestia`) — должна быть установлена в систему.
-- *(Для живых обоев)* **`linux-wallpaperengine`** по пути `/usr/local/bin/linux-wallpaperengine` и обои из Steam Wallpaper Engine (`~/.local/share/Steam/steamapps/workshop/content/431960`).
-
-> Подсказка: команда `make check` сама проверит, чего не хватает, и сразу напечатает готовую команду `emerge` только для недостающих пакетов.
-
-### Шаг 2. Скачай репозиторий
+#### Шаг 2. Поставить Caelestia Shell и CLI (если ещё нет)
 ```bash
-git clone https://github.com/netanyahy/gentoo-caelestia.git
-cd gentoo-caelestia
+make install-caelestia-app
 ```
 
-### Шаг 3. Проверь, всё ли стоит в системе
-```bash
-make check
-```
-Скрипт покажет `[OK]` или `[MISSING]` по каждой программе. Даже если чего-то нет, конфиги всё равно можно поставить.
-
-### Шаг 4. Установи конфиги (одной командой)
+#### Шаг 3. Поставить конфиги
 ```bash
 make install
 ```
 Что сделает `make install`:
-1. **Автоматически сохранит бэкап** всех твоих старых конфигов в `~/.local/share/gentoo-caelestia-backups/`.
+1. **Автоматически сохранит бэкап** всех старых конфигов в `~/.local/share/gentoo-caelestia-backups/`.
 2. Скопирует конфиги в `~/.config/hypr/`, `~/.config/caelestia/`, `~/.config/foot/`.
-3. **Сам заменит пути** на твой текущий `$HOME` (работает под любым именем пользователя).
+3. **Сам заменит пути** на твой текущий `$HOME` (работает под любым пользователем).
 4. Поставит скрипты `caelestia-we-hook` и `caelestia-we-sync` в `~/.local/bin/`.
 5. Перезагрузит Hyprland, если ты уже в сессии.
 
-### Шаг 5. Включи живые обои (если используешь Wallpaper Engine)
+#### Шаг 4. Включить живые обои (если используешь Wallpaper Engine)
 ```bash
 make wallpaper
 ```
-Команда подтянет превью из Steam Workshop в `~/Pictures/Wallpapers/WE` и запустит `linux-wallpaperengine`.
+Команда подтянет превью из Steam Workshop (`431960`) в `~/Pictures/Wallpapers/WE` и запустит `/usr/local/bin/linux-wallpaperengine`.
 
 ---
 
@@ -118,6 +121,9 @@ git add -A && git commit -m "update configs" && git push
 | Команда | Что делает |
 | --- | --- |
 | `make help` | Показывает справку |
+| `make full-install` | Ставит вообще всё с нуля (GURU + `emerge` + Caelestia Shell/CLI + конфиги) |
+| `make deps` | Включает GURU и ставит все пакеты Gentoo через `emerge` |
+| `make install-caelestia-app` | Ставит Caelestia Shell и Caelestia CLI |
 | `make check` | Проверяет установленные программы |
 | `make install` | Делает бэкап и ставит все конфиги |
 | `make wallpaper` | Синхронизирует превью и запускает `linux-wallpaperengine` |
