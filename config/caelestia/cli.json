@@ -1,0 +1,5 @@
+{
+    "wallpaper": {
+        "postHook": "/home/zhenya/.local/bin/caelestia-we-hook"
+    }
+}

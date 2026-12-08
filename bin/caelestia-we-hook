@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -u
+
+WALL="${WALLPAPER_PATH:-}"
+if [ -z "$WALL" ] && [ -f "$HOME/.local/state/caelestia/wallpaper/path.txt" ]; then
+    WALL="$(cat "$HOME/.local/state/caelestia/wallpaper/path.txt" 2>/dev/null || true)"
+fi
+
+pkill -f '/usr/local/bin/linux-wallpaperengine' 2>/dev/null || true
+sleep 0.2
+pkill -9 -f '/usr/local/bin/linux-wallpaperengine' 2>/dev/null || true
+
+if [[ "$WALL" =~ /steamapps/workshop/content/431960/([0-9]+)/ ]]; then
+    BG_ID="${BASH_REMATCH[1]}"
+    ARGS=()
+
+    if command -v hyprctl >/dev/null 2>&1; then
+        while IFS= read -r mon; do
+            [ -n "$mon" ] && ARGS+=(--screen-root "$mon" --bg "$BG_ID")
+        done < <(hyprctl monitors -j 2>/dev/null | python3 -c "import sys,json; print('\n'.join(m['name'] for m in json.load(sys.stdin)))" 2>/dev/null)
+    fi
+
+    if [ ${#ARGS[@]} -eq 0 ]; then
+        ARGS=(--screen-root DP-1 --bg "$BG_ID")
+    fi
+
+    nohup /usr/local/bin/linux-wallpaperengine "${ARGS[@]}" --fps 180 --silent >/dev/null 2>&1 &
+fi

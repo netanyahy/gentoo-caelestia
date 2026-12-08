@@ -1,0 +1,6 @@
+# Backups & editor junk
+*.bak
+*.orig
+*.swp
+*~
+.DS_Store
